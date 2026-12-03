@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=3508, initial-scale=1.0" />
+  <title>数字人文设计案例分析——唐宋文学编年地图</title>
+  <style>
+    :root {
+      --bg-paper: #F6F2E9;
+      --bg-card: #FCF9F2;
+      --ink: #1C1C1C;
+      --ink-light: #4A4A4A;
+      --ink-muted: #78746D;
+      --cinnabar: #A63429;      /* 朱砂红 */
+      --mineral-blue: #2B5B6C;  /* 石青蓝 */
+      --gold: #B8934A;          /* 泥金 */
+      --border: #D9D1C1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 3508px;
+      height: 4961px;
+      background: var(--bg-paper);
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .poster {
+      width: 3508px;
+      height: 4961px;
+      padding: 110px 120px 95px 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(184, 147, 74, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 88% 92%, rgba(43, 91, 108, 0.06) 0%, transparent 45%);
+    }
+
+    .poster::before {
+      content: "";
+      position: absolute;
+      inset: 52px;
+      border: 4px solid var(--ink);
+      pointer-events: none;
+    }
+    .poster::after {
+      content: "";
+      position: absolute;
+      inset: 64px;
+      border: 1.5px solid var(--gold);
+      pointer-events: none;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 4px solid var(--ink);
+      padding-bottom: 38px;
+      margin-bottom: 42px;
+    }
+
+    .header-left .kicker {
+      display: inline-block;
+      background: var(--cinnabar);
+      color: #FFF;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 6px;
+      padding: 10px 26px;
+      margin-bottom: 20px;
+      border-radius: 4px;
+    }
+
+    .header-left h1 {
+      font-family: "SimSun", "Noto Serif SC", serif;
+      font-size: 116px;
+      font-weight: 900;
+      letter-spacing: 6px;
+      line-height: 1.08;
+      color: var(--ink);
+    }
+
+    .header-left .subtitle {
+      font-size: 38px;
+      color: var(--mineral-blue);
+      font-weight: 500;
+      margin-top: 16px;
+      letter-spacing: 3px;
+    }
+
+    .header-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 14px;
+    }
+
+    .seal {
+      width: 124px;
+      height: 124px;
+      border: 5px solid var(--cinnabar);
+      color: var(--cinnabar);
+      font-family: "SimSun", "Noto Serif SC", serif;
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 1.15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border-radius: 10px;
+      background: rgba(166, 52, 41, 0.04);
+      letter-spacing: 4px;
+    }
+
+    .meta-tag {
+      font-size: 26px;
+      color: var(--ink-muted);
+      letter-spacing: 2px;
+    }
+
+    .grid-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 38px;
+    }
+
+    .row-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 42px;
+    }
+
+    .row-asymmetric {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 42px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-top: 8px solid var(--ink);
+      padding: 38px 44px;
+      position: relative;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.035);
+    }
+
+    .card.accent-red { border-top-color: var(--cinnabar); }
+    .card.accent-blue { border-top-color: var(--mineral-blue); }
+    .card.accent-gold { border-top-color: var(--gold); }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+      margin-bottom: 24px;
+      border-bottom: 2px dashed var(--border);
+      padding-bottom: 16px;
+    }
+
+    .section-num {
+      font-family: "SimSun", "Noto Serif SC", serif;
+      font-size: 52px;
+      font-weight: 900;
+      color: var(--cinnabar);
+      line-height: 1;
+    }
+
+    .section-title {
+      font-family: "SimSun", "Noto Serif SC", serif;
+      font-size: 44px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 2px;
+    }
+
+    .section-en {
+      font-size: 22px;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-left: auto;
+    }
+
+    p {
+      font-size: 28px;
+      line-height: 1.65;
+      color: var(--ink-light);
+    }
+
+    strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px 28px;
+      margin-top: 10px;
+    }
+
+    .info-item {
+      background: var(--bg-paper);
+      padding: 20px 24px;
+      border-left: 6px solid var(--mineral-blue);
+    }
+
+    .info-label {
+      font-size: 22px;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .info-val {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+
+    .purpose-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .purpose-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      background: var(--bg-paper);
+      padding: 20px 26px;
+      border-radius: 6px;
+    }
+
+    .badge {
+      flex-shrink: 0;
+      padding: 6px 16px;
+      font-size: 24px;
+      font-weight: 700;
+      border-radius: 4px;
+      color: #FFF;
+      background: var(--mineral-blue);
+      margin-top: 4px;
+    }
+    .badge.red { background: var(--cinnabar); }
+    .badge.gold { background: var(--gold); }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .stat-box {
+      background: var(--bg-paper);
+      border: 1.5px solid var(--border);
+      padding: 22px 24px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: "SimSun", "Noto Serif SC", serif;
+      font-size: 56px;
+      font-weight: 900;
+      color: var(--cinnabar);
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-size: 24px;
+      color: var(--ink-light);
+      margin-top: 8px;
+      font-weight: 500;
+    }
+
+    .flow-wrap {
+      width: 100%;
+      background: var(--bg-paper);
+      border: 1.5px solid var(--border);
+      padding: 24px 20px;
+    }
+
+    .ui-stage {
+      width: 100%;
+      border: 3px solid var(--ink);
+      background: #F4F5F0;
+      margin-bottom: 26px;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .annotation-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px;
+    }
+
+    .anno-card {
+      background: var(--bg-paper);
+      border-top: 5px solid var(--cinnabar);
+      padding: 20px 22px;
+    }
+
+    .anno-title {
+      font-size: 27px;
+      font-weight: 700;
+      color: var(--cinnabar);
+      margin-bottom: 8px;
+    }
+
+    .anno-desc {
+      font-size: 24px;
+      line-height: 1.5;
+      color: var(--ink-light);
+    }
+
+    .palette-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin: 22px 0 26px 0;
+    }
+
+    .swatch {
+      border: 1.5px solid var(--border);
+      background: #FFF;
+      padding: 14px;
+    }
+
+    .swatch-color {
+      height: 76px;
+      width: 100%;
+      margin-bottom: 12px;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+
+    .swatch-name {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .swatch-hex {
+      font-size: 21px;
+      color: var(--ink-muted);
+      font-family: monospace;
+    }
+
+    .style-points {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .style-point {
+      background: var(--bg-paper);
+      padding: 18px 24px;
+      border-left: 6px solid var(--gold);
+      font-size: 26px;
+      line-height: 1.55;
+      color: var(--ink-light);
+    }
+
+    .eval-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.1fr;
+      gap: 28px;
+    }
+
+    .eval-col {
+      background: var(--bg-paper);
+      padding: 26px 30px;
+      border: 1.5px solid var(--border);
+    }
+
+    .eval-col h3 {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .eval-col.pros h3 { color: var(--mineral-blue); }
+    .eval-col.cons h3 { color: var(--cinnabar); }
+    .eval-col.takeaway h3 { color: var(--gold); }
+
+    .eval-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .eval-col li {
+      font-size: 26px;
+      line-height: 1.55;
+      color: var(--ink-light);
+      padding-left: 26px;
+      position: relative;
+    }
+
+    .eval-col li::before {
+      content: "▪";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--ink);
+      font-weight: 900;
+    }
+
+    .footer {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 3px solid var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 26px;
+      color: var(--ink-light);
+    }
+
+    .footer strong { color: var(--ink); }
+    .footer .source-url { color: var(--mineral-blue); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="poster">
+    <header class="header">
+      <div class="header-left">
+        <div class="kicker">数字人文与内容 · 平时作业 1 · 案例分析图版</div>
+        <h1>唐宋文学编年地图</h1>
+        <div class="subtitle">Chronological Literary Map of Tang &amp; Song Dynasties —— 古典文学时空地理信息可视化典范</div>
+      </div>
+      <div class="header-right">
+        <div class="seal">数字<br/>人文</div>
+        <div class="meta-tag">A3 竖版分析图版 · 3508×4961px</div>
+      </div>
+    </header>
+
+    <main class="grid-main">
+      <!-- 01 & 02 -->
+      <div class="row-2col">
+        <section class="card accent-blue">
+          <div class="section-head">
+            <span class="section-num">01</span>
+            <h2 class="section-title">案例基本信息</h2>
+            <span class="section-en">Basic Information</span>
+          </div>
+          <div class="info-grid">
+            <div class="info-item">
+              <div class="info-label">作品名称</div>
+              <div class="info-val">唐宋文学编年地图（唐宋文学编年系地信息平台）</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">主创团队</div>
+              <div class="info-val">王兆鹏教授团队（中南民族大学/南京师范大学等）× 搜韵网</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">项目背景</div>
+              <div class="info-val">国家社科基金重大招标项目线上结晶，跨学科人文计算代表作</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">平台形态</div>
+              <div class="info-val">Web 端交互式 GIS 文学地图（支持 PC 与移动端访问）</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card accent-red">
+          <div class="section-head">
+            <span class="section-num">02</span>
+            <h2 class="section-title">研究问题与目的</h2>
+            <span class="section-en">Research Questions</span>
+          </div>
+          <div class="purpose-list">
+            <div class="purpose-box">
+              <span class="badge red">核心痛点</span>
+              <p>传统文学史偏重文本细读与线性叙事，作家的<strong>生命行迹与地理空间</strong>往往被割裂，难以宏观把握文学中心的历史迁移。</p>
+            </div>
+            <div class="purpose-box">
+              <span class="badge">研究目标</span>
+              <p>通过“<strong>编年（时间）+ 系地（空间）</strong>”双维考证，将唐宋诗人的迁徙轨迹与诗词创作绑定，实现文学史的<strong>空间化与可计算化</strong>。</p>
+            </div>
+            <div class="purpose-box">
+              <span class="badge gold">文化传播</span>
+              <p>打破学术象牙塔壁垒，让公众以“地图漫游”的直观方式重走李白、苏轼等名家之路，赋能<strong>数字文旅与古典诗词普及</strong>。</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 03 -->
+      <section class="card accent-gold">
+        <div class="section-head">
+          <span class="section-num">03</span>
+          <h2 class="section-title">数据内容与信息组织</h2>
+          <span class="section-en">Data Content &amp; Information Architecture</span>
+        </div>
+        <div class="stats-strip">
+          <div class="stat-box">
+            <div class="stat-num">1000万+</div>
+            <div class="stat-label">核心编年系地数据库字数</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">63,290</div>
+            <div class="stat-label">平台已收录时空行迹记录</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">2,900+</div>
+            <div class="stat-label">覆盖唐宋等历代文学人物</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">4 维耦合</div>
+            <div class="stat-label">人物 × 时间 × 地点 × 作品</div>
+          </div>
+        </div>
+
+        <div class="flow-wrap">
+          <svg viewBox="0 0 3180 270" width="100%" height="230" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#A63429" />
+              </marker>
+            </defs>
+            <rect x="20" y="30" width="660" height="205" rx="12" fill="#FCF9F2" stroke="#2B5B6C" stroke-width="4"/>
+            <rect x="20" y="30" width="660" height="54" rx="12" fill="#2B5B6C"/>
+            <text x="350" y="67" font-size="28" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1. 权威文献考证（数据来源）</text>
+            <text x="50" y="128" font-size="25" fill="#333">• 《唐宋文学编年系地研究丛书》</text>
+            <text x="50" y="170" font-size="25" fill="#333">• 历代别集、年谱、方志交叉互证</text>
+            <text x="50" y="212" font-size="25" fill="#A63429" font-weight="bold">• 学术来源明确，逐条核实</text>
+
+            <line x1="690" y1="132" x2="770" y2="132" stroke="#A63429" stroke-width="5" marker-end="url(#arrow)"/>
+
+            <rect x="785" y="30" width="720" height="205" rx="12" fill="#FCF9F2" stroke="#B8934A" stroke-width="4"/>
+            <rect x="785" y="30" width="720" height="54" rx="12" fill="#B8934A"/>
+            <text x="1145" y="67" font-size="28" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2. 结构化抽取（编年 + 系地）</text>
+            <text x="815" y="128" font-size="25" fill="#333">• 时间轴：纪年/年龄段精准切分</text>
+            <text x="815" y="170" font-size="25" fill="#333">• 空间轴：古今地名映射与经纬度</text>
+            <text x="815" y="212" font-size="25" fill="#333">• 文本轴：绑定具体诗词篇目</text>
+
+            <line x1="1515" y1="132" x2="1595" y2="132" stroke="#A63429" stroke-width="5" marker-end="url(#arrow)"/>
+
+            <rect x="1610" y="30" width="720" height="205" rx="12" fill="#FCF9F2" stroke="#A63429" stroke-width="4"/>
+            <rect x="1610" y="30" width="720" height="54" rx="12" fill="#A63429"/>
+            <text x="1970" y="67" font-size="28" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3. 双向关联与 GIS 空间化</text>
+            <text x="1640" y="128" font-size="25" fill="#333">• 以人找地：生成个人行迹折线图</text>
+            <text x="1640" y="170" font-size="25" fill="#333">• 以地聚人：聚合某地历代诗人作品</text>
+            <text x="1640" y="212" font-size="25" fill="#333">• 多朝代历史政区底图动态叠加</text>
+
+            <line x1="2340" y1="132" x2="2420" y2="132" stroke="#A63429" stroke-width="5" marker-end="url(#arrow)"/>
+
+            <rect x="2435" y="30" width="720" height="205" rx="12" fill="#FCF9F2" stroke="#1C1C1C" stroke-width="4"/>
+            <rect x="2435" y="30" width="720" height="54" rx="12" fill="#1C1C1C"/>
+            <text x="2795" y="67" font-size="28" font-weight="bold" fill="#FFFFFF" text-anchor="middle">4. 开放交互与学术众包</text>
+            <text x="2465" y="128" font-size="25" fill="#333">• 区域诗词热力与统计报表导出</text>
+            <text x="2465" y="170" font-size="25" fill="#333">• 支持用户上传 CSV/XLSX 行迹</text>
+            <text x="2465" y="212" font-size="25" fill="#2B5B6C" font-weight="bold">• 持续生长的开放数字人文社区</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 04 矢量界面结构拆解 -->
+      <section class="card accent-red">
+        <div class="section-head">
+          <span class="section-num">04</span>
+          <h2 class="section-title">数字呈现方式与界面交互拆解</h2>
+          <span class="section-en">Digital Presentation &amp; UI Breakdown</span>
+        </div>
+
+        <div class="ui-stage">
+          <svg viewBox="0 0 3180 820" width="100%" height="820" xmlns="http://www.w3.org/2000/svg">
+            <!-- 顶部导航栏 ① -->
+            <rect x="0" y="0" width="3180" height="76" fill="#2C3E50"/>
+            <text x="48" y="49" font-size="30" font-weight="bold" fill="#FFFFFF">搜韵 · 图谱</text>
+            <text x="300" y="48" font-size="24" fill="#D9E2EC">年历   |   地图（当前）   |   人物   |   专题   |   古籍   |   诗文   |   类书   |   词汇   |   韵典   |   工具</text>
+            <rect x="10" y="6" width="3160" height="64" fill="none" stroke="#A63429" stroke-width="5"/>
+            <circle cx="26" cy="38" r="22" fill="#A63429" stroke="#FFF" stroke-width="3"/>
+            <text x="26" y="47" font-size="24" font-weight="bold" fill="#FFF" text-anchor="middle">1</text>
+
+            <!-- 功能控制栏 ② -->
+            <rect x="0" y="76" width="3180" height="84" fill="#FFFFFF" stroke="#D9D1C1" stroke-width="2"/>
+            <rect x="48" y="94" width="220" height="48" rx="6" fill="#2B5B6C"/>
+            <text x="158" y="126" font-size="22" fill="#FFF" text-anchor="middle">作品统计报告</text>
+            <rect x="290" y="94" width="200" height="48" rx="6" fill="#F6F2E9" stroke="#B8934A" stroke-width="2"/>
+            <text x="390" y="126" font-size="22" fill="#1C1C1C" text-anchor="middle">总览 360 人</text>
+            <rect x="520" y="94" width="540" height="48" rx="6" fill="#F6F2E9" stroke="#2B5B6C" stroke-width="2"/>
+            <text x="790" y="126" font-size="22" fill="#2B5B6C" text-anchor="middle">背景地图：唐开元廿九年 / 北宋 / 南宋 / 当代地形 ▾</text>
+            <rect x="1090" y="94" width="210" height="48" rx="6" fill="#F6F2E9" stroke="#D9D1C1" stroke-width="2"/>
+            <text x="1195" y="126" font-size="22" fill="#4A4A4A" text-anchor="middle">☑ 显示当代地名</text>
+            <rect x="30" y="84" width="1300" height="68" fill="none" stroke="#A63429" stroke-width="5"/>
+            <circle cx="48" cy="118" r="22" fill="#A63429" stroke="#FFF" stroke-width="3"/>
+            <text x="48" y="127" font-size="24" font-weight="bold" fill="#FFF" text-anchor="middle">2</text>
+
+            <!-- 核心地图区 ③ -->
+            <rect x="0" y="160" width="3180" height="480" fill="#EAEFE8"/>
+            <!-- 模拟地形与水系 -->
+            <path d="M 320 260 Q 980 210 1540 310 T 2760 280" fill="none" stroke="#8FB8C6" stroke-width="10" opacity="0.6"/>
+            <path d="M 420 460 Q 1120 420 1760 470 T 2680 430" fill="none" stroke="#8FB8C6" stroke-width="14" opacity="0.65"/>
+            <!-- 模拟诗人行迹连线（苏轼/李白典型轨迹） -->
+            <polyline points="680,450 1180,290 1580,350 1980,410 2260,360 1890,560" fill="none" stroke="#A63429" stroke-width="6" stroke-dasharray="14,8"/>
+            <!-- 节点与地名标注 -->
+            <circle cx="680" cy="450" r="14" fill="#A63429" stroke="#FFF" stroke-width="4"/>
+            <text x="680" y="492" font-size="22" font-weight="bold" fill="#1C1C1C" text-anchor="middle">眉山 / 蜀地</text>
+            <circle cx="1180" cy="290" r="16" fill="#A63429" stroke="#FFF" stroke-width="4"/>
+            <text x="1180" y="265" font-size="24" font-weight="bold" fill="#A63429" text-anchor="middle">长安 / 汴京（高频创作区）</text>
+            <circle cx="1580" cy="350" r="14" fill="#A63429" stroke="#FFF" stroke-width="4"/>
+            <text x="1580" y="392" font-size="22" font-weight="bold" fill="#1C1C1C" text-anchor="middle">黄州</text>
+            <circle cx="2260" cy="360" r="15" fill="#2B5B6C" stroke="#FFF" stroke-width="4"/>
+            <text x="2260" y="335" font-size="22" font-weight="bold" fill="#2B5B6C" text-anchor="middle">杭州 / 金陵</text>
+            <circle cx="1890" cy="560" r="14" fill="#A63429" stroke="#FFF" stroke-width="4"/>
+            <text x="1890" y="600" font-size="22" font-weight="bold" fill="#1C1C1C" text-anchor="middle">惠州 / 儋州</text>
+
+            <!-- 诗词弹窗示例 -->
+            <rect x="2340" y="195" width="760" height="220" rx="10" fill="#FCF9F2" stroke="#2B5B6C" stroke-width="3"/>
+            <text x="2375" y="242" font-size="26" font-weight="bold" fill="#A63429">苏轼 · 元丰五年（47岁）· 黄州</text>
+            <text x="2375" y="290" font-size="23" fill="#333">代表作：《念奴娇·赤壁怀古》《前赤壁赋》</text>
+            <text x="2375" y="334" font-size="22" fill="#666">“大江东去，浪淘尽，千古风流人物。”</text>
+            <text x="2375" y="380" font-size="21" fill="#2B5B6C" font-weight="bold">[点击查看该地全部 180+ 首关联诗作 →]</text>
+
+            <rect x="460" y="178" width="2680" height="444" fill="none" stroke="#A63429" stroke-width="5"/>
+            <circle cx="482" cy="212" r="22" fill="#A63429" stroke="#FFF" stroke-width="3"/>
+            <text x="482" y="221" font-size="24" font-weight="bold" fill="#FFF" text-anchor="middle">3</text>
+
+            <!-- 底部统计与自定义上传区 ④ -->
+            <rect x="0" y="640" width="3180" height="180" fill="#FCF9F2" stroke="#D9D1C1" stroke-width="2"/>
+            <text x="60" y="695" font-size="25" font-weight="bold" fill="#1C1C1C">地区诗词统计（总计 63,290 条记录 · 2,900 位人物）：</text>
+            <text x="60" y="742" font-size="23" fill="#4A4A4A">陕西（长安）12,480 首  |  河南（洛阳/汴京）9,860 首  |  浙江（杭州）6,420 首  |  江苏（金陵）5,910 首</text>
+            <rect x="2420" y="675" width="700" height="90" rx="8" fill="#E3ECEF" stroke="#2B5B6C" stroke-width="2"/>
+            <text x="2770" y="730" font-size="24" font-weight="bold" fill="#2B5B6C" text-anchor="middle">↑ 支持用户自定义 CSV / XLSX 行迹数据上传</text>
+            <rect x="20" y="650" width="3140" height="156" fill="none" stroke="#A63429" stroke-width="5"/>
+            <circle cx="42" cy="686" r="22" fill="#A63429" stroke="#FFF" stroke-width="3"/>
+            <text x="42" y="695" font-size="24" font-weight="bold" fill="#FFF" text-anchor="middle">4</text>
+          </svg>
+        </div>
+
+        <div class="annotation-grid">
+          <div class="anno-card">
+            <div class="anno-title">① 搜韵/图谱全站导航</div>
+            <div class="anno-desc">串联年历、地图、人物、古籍、诗文、韵典等模块，构建完整的古典文学知识图谱生态。</div>
+          </div>
+          <div class="anno-card">
+            <div class="anno-title">② 历史政区底图切换</div>
+            <div class="anno-desc">支持当代地形/卫星图与唐开元、北宋、南宋等历史疆域底图切换，还原真实历史地理语境。</div>
+          </div>
+          <div class="anno-card">
+            <div class="anno-title">③ GIS 时空行迹可视化</div>
+            <div class="anno-desc">以高德地图为基底，通过点位聚合与动态连线呈现诗人迁徙路线，点击可下钻阅读原诗。</div>
+          </div>
+          <div class="anno-card">
+            <div class="anno-title">④ 统计报表与数据上传</div>
+            <div class="anno-desc">底部展示各省市诗词/人物统计表，并开放 CSV/XLSX 自定义行迹上传，兼具研究与工具属性。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 & 06 -->
+      <div class="row-asymmetric">
+        <section class="card accent-blue">
+          <div class="section-head">
+            <span class="section-num">05</span>
+            <h2 class="section-title">视觉设计风格</h2>
+            <span class="section-en">Visual Style</span>
+          </div>
+
+          <div class="palette-row">
+            <div class="swatch">
+              <div class="swatch-color" style="background: #F4F5F0;"></div>
+              <div class="swatch-name">素雅地图底</div>
+              <div class="swatch-hex">#F4F5F0</div>
+            </div>
+            <div class="swatch">
+              <div class="swatch-color" style="background: #A63429;"></div>
+              <div class="swatch-name">朱砂行迹红</div>
+              <div class="swatch-hex">#A63429</div>
+            </div>
+            <div class="swatch">
+              <div class="swatch-color" style="background: #2B5B6C;"></div>
+              <div class="swatch-name">青绿山川色</div>
+              <div class="swatch-hex">#2B5B6C</div>
+            </div>
+            <div class="swatch">
+              <div class="swatch-color" style="background: #2C3E50;"></div>
+              <div class="swatch-name">深墨功能栏</div>
+              <div class="swatch-hex">#2C3E50</div>
+            </div>
+          </div>
+
+          <div class="style-points">
+            <div class="style-point"><strong>克制的工具理性：</strong>界面采用高信息密度的现代 Web 表单与 GIS 地图布局，减少冗余装饰，确保学术检索效率。</div>
+            <div class="style-point"><strong>古今视觉对话：</strong>以低饱和度现代地形图衬托高饱和度的朱砂红点线与历史政区边界，隐喻“古典文学在现代坐标中的重现”。</div>
+          </div>
+        </section>
+
+        <section class="card accent-gold">
+          <div class="section-head">
+            <span class="section-num">06</span>
+            <h2 class="section-title">个人分析与设计借鉴</h2>
+            <span class="section-en">Critique &amp; Takeaways</span>
+          </div>
+          <div class="eval-grid">
+            <div class="eval-col pros">
+              <h3>优势亮点</h3>
+              <ul>
+                <li>文献考证扎实，数据可信度极高</li>
+                <li>时间与空间双维联动，打破平面阅读</li>
+                <li>开放自定义数据上传，工具延展性强</li>
+              </ul>
+            </div>
+            <div class="eval-col cons">
+              <h3>可改进处</h3>
+              <ul>
+                <li>界面偏重学术工具，视觉现代感与留白不足</li>
+                <li>缺少面向普通用户的故事化导览（如专题叙事流）</li>
+              </ul>
+            </div>
+            <div class="eval-col takeaway">
+              <h3>设计借鉴</h3>
+              <ul>
+                <li><strong>四维数据模型：</strong>人-时-地-文本结构化关联</li>
+                <li><strong>历史底图叠加：</strong>增强时空沉浸感</li>
+                <li><strong>微宏观结合：</strong>全景热力与单点细读并行</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div><strong>案例名称：</strong>唐宋文学编年地图 &nbsp;|&nbsp; <strong>作者/机构：</strong>王兆鹏教授团队 × 搜韵（CNKGraph）</div>
+      <div class="source-url">来源链接：https://cnkgraph.com/Map/PoetLife</div>
+    </footer>
+  </div>
+</body>
+</html>
